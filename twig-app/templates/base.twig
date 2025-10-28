@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}TicketApp{% endblock %}</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+  <a class="skip-link" href="#main-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">Skip to content</a>
+  <header class="header container">
+      <div class="brand">Ticket<span style="color:#0f172a">App</span></div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        {% if session.ticketapp_session is defined %}
+          <a href="/dashboard">Dashboard</a>
+          <a href="/tickets">Tickets</a>
+          <a href="/auth/logout">Logout</a>
+        {% else %}
+          <a href="/auth/login">Login</a>
+          <a href="/auth/signup">Sign up</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main id="main-content" class="container" role="main">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">© {{ "now"|date("Y") }} TicketApp — Twig version</footer>
+
+    <div id="toast-root" aria-hidden="true"></div>
+
+    <script>
+      // small toast helper used by templates
+      function showToast(message, type = 'info'){
+        const root = document.getElementById('toast-root');
+        if(!root) return;
+        const div = document.createElement('div');
+        div.className = 'toast ' + type;
+        div.setAttribute('role','status');
+        div.setAttribute('aria-live','polite');
+        div.textContent = message;
+        root.appendChild(div);
+        setTimeout(()=>{ div.remove() }, 4200);
+      }
+      // On page load, if there are flash messages in DOM (rendered), show them
+      document.addEventListener('DOMContentLoaded', ()=>{
+        const j = document.getElementById('js-flash-data');
+        if(j){ try{ const data = JSON.parse(j.textContent || '{}'); if(data.success) showToast(data.success,'success'); if(data.error) showToast(data.error,'error'); }catch(e){} }
+      });
+    </script>
+  </body>
+</html>

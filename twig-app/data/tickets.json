@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1",
+    "title": "Sample ticket: Welcome",
+    "status": "open",
+    "description": "This is a sample ticket to get you started. Edit or delete it."
+  },
+  {
+    "id": "1670000001",
+    "title": "Smoke test ticket A",
+    "status": "open",
+    "description": "Created by automated smoke test to verify persistence."
+  },
+  {
+    "id": "1670000002",
+    "title": "Smoke test ticket B",
+    "status": "in_progress",
+    "description": "Second smoke test ticket."
+  }
+]

@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+
+{% block title %}Dashboard — TicketApp{% endblock %}
+
+{% block content %}
+  <div class="stats">
+    <div class="card">
+      <h3>Total tickets</h3>
+      <p class="small-muted">{{ total }}</p>
+    </div>
+    <div class="card">
+      <h3>Open</h3>
+      <p class="small-muted">{{ open }}</p>
+    </div>
+    <div class="card">
+      <h3>Resolved</h3>
+      <p class="small-muted">{{ closed }}</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick actions</h3>
+    <p class="small-muted">Manage your tickets:</p>
+    <a href="/tickets"><button class="btn">Open Ticket Manager</button></a>
+  </div>
+
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.twig' %}
+
+{% block title %}Tickets — TicketApp{% endblock %}
+
+{% block content %}
+  {% if session.flash_success or session.flash_error %}
+    <div id="js-flash-data" style="display:none">{{ {success: session.flash_success|default(null), error: session.flash_error|default(null)}|json_encode|raw }}</div>
+    {% set _ = session.flash_success = null %}
+    {% set _ = session.flash_error = null %}
+  {% endif %}
+
+  <div class="card">
+    <h3>Create ticket</h3>
+    <form method="post" action="/tickets/create">
+      <div class="form-row">
+        <label>Title</label>
+        <input name="title" required />
+      </div>
+      <div class="form-row">
+        <label>Status</label>
+        <select name="status">
+          <option value="open">Open</option>
+          <option value="in_progress">In progress</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Description</label>
+        <textarea name="description" rows="3"></textarea>
+      </div>
+      <button class="btn" type="submit">Create</button>
+    </form>
+  </div>
+
+  <div style="margin-top:12px">
+    {% if tickets is empty %}
+      <div class="card">No tickets yet — create one!</div>
+    {% else %}
+      <div class="tickets-grid">
+        {% for t in tickets %}
+          <div class="ticket-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h4 style="margin:0">{{ t.title }}</h4>
+              <span class="tag {{ t.status }}">{{ t.status|replace({'_':' '}) }}</span>
+            </div>
+            <p class="small-muted">{{ t.description|default('—') }}</p>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn secondary" onclick="openEdit('{{ t.id }}','{{ t.title|e('js') }}','{{ t.status }}','{{ t.description|e('js') }}')">Edit</button>
+              <form method="post" action="/tickets/delete" style="display:inline" onsubmit="return confirm('Delete this ticket?')">
+                <input type="hidden" name="id" value="{{ t.id }}">
+                <button class="btn" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div id="edit-modal" aria-hidden="true" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.4);align-items:center;justify-content:center">
+    <div role="dialog" aria-modal="true" aria-labelledby="edit-title-label" style="background:white;padding:16px;border-radius:12px;max-width:520px;margin:0 auto">
+      <h3 id="edit-title-label">Edit ticket</h3>
+      <form id="edit-form" method="post" action="/tickets/edit">
+        <input type="hidden" name="id" id="edit-id" />
+        <div class="form-row"><label for="edit-title">Title</label><input id="edit-title" name="title"/></div>
+        <div class="form-row"><label for="edit-status">Status</label><select name="status" id="edit-status"><option value="open">Open</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select></div>
+        <div class="form-row"><label for="edit-description">Description</label><textarea name="description" id="edit-description" rows="3"></textarea></div>
+        <div style="display:flex;gap:8px"><button class="btn" type="submit">Save</button><button type="button" class="btn secondary" id="edit-cancel">Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const modal = document.getElementById('edit-modal');
+      const firstField = document.getElementById('edit-title');
+      const cancelBtn = document.getElementById('edit-cancel');
+
+      function openEdit(id,title,status,desc){
+        document.getElementById('edit-id').value = id;
+        firstField.value = title;
+        document.getElementById('edit-status').value = status;
+        document.getElementById('edit-description').value = desc;
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden','false');
+        // set focus to first field
+        setTimeout(()=> firstField.focus(), 50);
+        // listen for Escape to close
+        document.addEventListener('keydown', onEsc);
+      }
+
+      function closeEdit(){
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden','true');
+        document.removeEventListener('keydown', onEsc);
+      }
+
+      function onEsc(e){ if(e.key === 'Escape') closeEdit(); }
+
+      // Expose functions to global scope for inline onclick handlers
+      window.openEdit = openEdit;
+      window.closeEdit = closeEdit;
+
+      cancelBtn.addEventListener('click', closeEdit);
+    })();
+  </script>
+
+{% endblock %}

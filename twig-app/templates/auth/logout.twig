@@ -1,0 +1,12 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+  <div class="card">
+    <h3>Signed out</h3>
+    <p class="small-muted">Clearing session and redirecting to home…</p>
+  </div>
+  <script>
+    try{ localStorage.removeItem('ticketapp_session'); }catch(e){}
+    setTimeout(()=>{ window.location.href='/' }, 600);
+  </script>
+{% endblock %}

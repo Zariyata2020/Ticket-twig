@@ -1,0 +1,7 @@
+{
+  "name": "ticketapp/twig",
+  "description": "TicketApp Twig/PHP implementation",
+  "require": {
+    "twig/twig": "^3.0"
+  }
+}

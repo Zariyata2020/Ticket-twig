@@ -1,0 +1,17 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+  {# After server-side login we set localStorage and redirect to /dashboard #}
+  <div class="card">
+    <h3>Signing you in…</h3>
+    <p class="small-muted">Redirecting to your dashboard.</p>
+  </div>
+  <script>
+    (function(){
+      try{
+        localStorage.setItem('ticketapp_session', JSON.stringify({ token: '{{ email|e }}::token', email: '{{ email|e }}' }));
+      }catch(e){ }
+      window.location.href = '/dashboard';
+    })();
+  </script>
+{% endblock %}
